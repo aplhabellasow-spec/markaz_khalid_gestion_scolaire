@@ -1,0 +1,15 @@
+name: Create icon.png
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  make-icon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Generate 512x512 icon.png
+        run: python3 -c 'import math,struct,zlib;W=H=512;cx=cy=256.0;rows=[];[rows.append(bytes([0]+[b for x in range(W) for b in ((6,78,59,0) if math.hypot(max(0.0,abs(x-cx)-180.0),max(0.0,abs(y-cy)-180.0))>76.0 else (212,175,55,255) if 145<=math.hypot(x-cx,y-cy)<=162 else (243,217,124,255) if math.hypot(x-cx,y-cy)<115 else (6,78,59,255))])) for y in range(H)];raw=b"".join(rows);c=lambda t,d:struct.pack("!I",len(d))+t+d+struct.pack("!I",zlib.crc32(t+d)&0xFFFFFFFF);open("icon.png","wb").write(b"\x89PNG\r\n\x1a\n"+c(b"IHDR",struct.pack("!IIBBBBB",W,H,8,6,0,0,0))+c(b"IDAT",zlib.compress(raw,6))+c(b"IEND",b""))'
+      - name: Commit icon.png
+        run: git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com" && git add icon.png && git commit -m "chore: add icon.png" && git push
